@@ -73,7 +73,7 @@
     <!-- STEP 1: CODE ENTRY -->
     <div id="codeStep" class="hidden">
       <div class="alert alert-info">
-        Enter your <strong>6-character Access Code</strong> to start, add missed evaluations, or view released scores.
+        Enter your <strong>6-character Access Code</strong> to start, submit peer evaluations, or check released scores.
       </div>
       <label>Access Code</label>
       <div style="display:flex; gap:8px;">
@@ -83,7 +83,7 @@
       <div id="codeErr" class="alert alert-err hidden"></div>
     </div>
 
-    <!-- MODE A: ZIPGRADE_PART2 (First-Time OR Revisit Locked Reflections) -->
+    <!-- MODE A: ZIPGRADE_PART2 -->
     <div id="submitStep" class="hidden">
       <div class="alert alert-ok" id="verifiedBadge"></div>
       <div class="alert alert-warn hidden" id="revisitNotice"></div>
@@ -106,20 +106,23 @@
       <label id="lblRef2">Reflection 2</label>
       <textarea id="ref2Input"></textarea>
 
-      <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;">
-      <h3 style="margin:0 0 4px;">Part 2B: Groupmate Participation Evaluation (5 Quick Items)</h3>
-      <p style="font-size:12.5px; color:#475569; margin:0 0 10px;">Rate <strong>1</strong> (Needs Improvement) to <strong>5</strong> (Outstanding).</p>
+      <div id="peerEvalSection">
+        <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 4px;">Part 2B: Groupmate Participation Evaluation (5 Quick Items)</h3>
+        <p style="font-size:12.5px; color:#475569; margin:0 0 10px;">Rate <strong>1</strong> (Needs Improvement) to <strong>5</strong> (Outstanding).</p>
 
-      <div id="alreadyRatedBox" class="hidden" style="margin-bottom:10px;"></div>
+        <div id="alreadyRatedBox" class="hidden" style="margin-bottom:10px;"></div>
 
-      <div style="display:flex; gap:8px; align-items:center;">
-        <select id="addPeerSelect"></select>
-        <button class="btn btn-ghost" type="button" onclick="addPeerCardFromDropdown()" style="white-space:nowrap;">+ Add Groupmate</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="addPeerSelect"></select>
+          <button class="btn btn-ghost" type="button" onclick="addPeerCardFromDropdown()" style="white-space:nowrap;">+ Add Groupmate</button>
+        </div>
+        <div id="peerCardsContainer"></div>
+        <label id="soloWrap" style="display:flex; align-items:center; gap:8px; font-weight:600; margin-top:12px;">
+          <input type="checkbox" id="soloCheck" style="width:auto;"> I worked individually / have no groupmates to evaluate.
+        </label>
       </div>
-      <div id="peerCardsContainer"></div>
-      <label id="soloWrap" style="display:flex; align-items:center; gap:8px; font-weight:600; margin-top:12px;">
-        <input type="checkbox" id="soloCheck" style="width:auto;"> I worked individually / have no groupmates to evaluate.
-      </label>
+
       <div id="submitErr" class="alert alert-err hidden"></div>
       <button class="btn btn-success" id="submitBtn" style="width:100%; margin-top:16px;" onclick="submitPart2()">Submit Part 2</button>
     </div>
@@ -127,6 +130,7 @@
     <!-- MODE B: DEMO_ONLINE -->
     <div id="demoStep" class="hidden">
       <div class="alert alert-ok" id="demoBadge"></div>
+      <div class="alert alert-warn hidden" id="demoLockNotice"></div>
       <label>1. Your Full Name (Locked to this Access Code once you save)</label>
       <select id="demoStudentSelect" onchange="onDemoStudentPicked()"></select>
 
@@ -136,32 +140,33 @@
           <span id="demoStatusTag">Not Saved Yet</span>
         </div>
         <div class="prog-bar"><div class="prog-fill" id="demoProgFill" style="width:0%;"></div></div>
-        <small>Save partial classmate ratings as demos happen and re-login anytime until you click <strong>Finalize &amp; Lock</strong>.</small>
+        <small>Save partial ratings as demos happen and re-login anytime until you click <strong>Finalize &amp; Lock</strong>.</small>
       </div>
 
       <hr style="margin:16px 0; border:none; border-top:1px solid #e2e8f0;">
-      <h3 style="margin:0 0 6px;">Part 1: Specialization Demo Reflections</h3>
+      <h3 style="margin:0 0 6px;">Part 1: Specialization Demo Reflections <span id="demoRefLockTag" class="badge b-amber hidden">Locked</span></h3>
       <label id="demoLblRef1">Reflection 1</label>
       <textarea id="demoRef1"></textarea>
       <label id="demoLblRef2">Reflection 2</label>
       <textarea id="demoRef2"></textarea>
-      <button class="btn btn-ghost" type="button" style="margin-top:8px;" onclick="saveDemoDraftOnly()">💾 Save Reflections Draft</button>
+      <button class="btn btn-ghost" id="saveDemoRefBtn" type="button" style="margin-top:8px;" onclick="saveDemoDraftOnly()">💾 Save Reflections Draft</button>
 
-      <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;">
-      <h3 style="margin:0 0 4px;">Part 2: Classmate Specialization Demo Evaluations (5 Basic Criteria)</h3>
-      <div id="presenterGrid" class="presenter-list"></div>
-      <div id="activeDemoCard" class="peer-card hidden"></div>
+      <div id="demoEvalSection">
+        <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 4px;">Part 2: Classmate Specialization Demo Evaluations (5 Basic Criteria)</h3>
+        <div id="presenterGrid" class="presenter-list"></div>
+        <div id="activeDemoCard" class="peer-card hidden"></div>
+      </div>
+
       <div id="demoMsg" class="alert hidden"></div>
       <div style="margin-top:18px; padding-top:14px; border-top:2px solid #e2e8f0;">
         <button class="btn btn-success" id="finalizeDemoBtn" style="width:100%;" onclick="finalizeDemoAll()">🔒 Finalize &amp; Lock Complete Submission</button>
       </div>
     </div>
 
-    <!-- MODE C: ONLINE_EXAM (Anti-AI Online Quiz + Portal Login) -->
+    <!-- MODE C: ONLINE_EXAM -->
     <div id="onlineExamStep" class="hidden">
       <div class="alert alert-ok" id="oeBadge"></div>
-
-      <!-- Optional Portal Login Gate -->
       <div id="oePortalAuth" class="hidden">
         <div class="alert alert-info">Sign in with your <strong>LCC ICT Portal</strong> Username &amp; Password to unlock the exam.</div>
         <label>Portal Username or Student ID</label>
@@ -172,28 +177,23 @@
         <div id="oeAuthErr" class="alert alert-err hidden"></div>
       </div>
 
-      <!-- Dropdown Gate if Portal Login is FALSE -->
       <div id="oeRosterGate" class="hidden">
         <label>Select Your Full Name</label>
         <select id="oeStudentSelect"></select>
         <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="startOnlineExam()">Start Online Examination</button>
       </div>
 
-      <!-- Exam Runner (1 Question at a time, Anti-Copy, Tab Switch Telemetry) -->
       <div id="oeRunner" class="hidden no-copy" oncontextmenu="return false;" oncopy="return false;" oncut="return false;">
         <div class="alert alert-warn" style="display:flex; justify-content:space-between; align-items:center;">
           <span>🛡️ Stay on this tab during the exam.</span>
           <span id="oeTabFlag" style="font-weight:700;">Tab switches: 0</span>
         </div>
-
         <div class="q-pills" id="oePills"></div>
         <div id="oeQuestionCard" class="peer-card" style="background:#fff;"></div>
-
         <div style="display:flex; justify-content:space-between; margin-top:12px;">
           <button type="button" class="btn btn-ghost" onclick="moveOeQuestion(-1)">← Previous</button>
           <button type="button" class="btn btn-primary" onclick="moveOeQuestion(1)">Next →</button>
         </div>
-
         <div id="oeReflectionsBox" class="hidden" style="margin-top:18px; border-top:1px solid #e2e8f0; padding-top:12px;">
           <h3 style="margin:0 0 6px;">Short Reflections (Paste Disabled)</h3>
           <label id="oeLblRef1"></label>
@@ -201,7 +201,6 @@
           <label id="oeLblRef2"></label>
           <textarea id="oeRef2" onpaste="return blockPaste(event)"></textarea>
         </div>
-
         <div id="oeErr" class="alert alert-err hidden"></div>
         <button type="button" class="btn btn-success" id="oeSubmitBtn" style="width:100%; margin-top:16px;" onclick="submitOnlineExam()">Submit Final Examination</button>
       </div>
@@ -254,7 +253,6 @@
   let DEMO_SAVED_EVALS = {};
   let DEMO_ACTIVE_TARGET = '';
 
-  // Online Exam State
   let OE_STUDENT_NAME = '';
   let OE_CUR_IDX = 0;
   let OE_ANSWERS = {};
@@ -319,7 +317,7 @@
   }
 
   /* =====================================================================
-   * MODE C: ONLINE_EXAM (Anti-AI)
+   * MODE C: ONLINE_EXAM
    * ===================================================================== */
   function initOnlineExam(data) {
     document.getElementById('onlineExamStep').classList.remove('hidden');
@@ -337,10 +335,8 @@
   async function verifyPortalAuth() {
     const username = document.getElementById('oeUser').value.trim();
     const password = document.getElementById('oePass').value;
-    const errEl = document.getElementById('oeAuthErr');
-    errEl.classList.add('hidden');
-    const btn = document.getElementById('oeAuthBtn');
-    btn.disabled = true; btn.textContent = 'Verifying...';
+    const errEl = document.getElementById('oeAuthErr'); errEl.classList.add('hidden');
+    const btn = document.getElementById('oeAuthBtn'); btn.disabled = true; btn.textContent = 'Verifying...';
     try {
       const res = await fetch(API_URL, {
         method: 'POST', redirect: 'follow',
@@ -352,11 +348,8 @@
       OE_STUDENT_NAME = out.user.fullName;
       document.getElementById('oePortalAuth').classList.add('hidden');
       launchExamRunner();
-    } catch (e) {
-      errEl.textContent = e.message; errEl.classList.remove('hidden');
-    } finally {
-      btn.disabled = false; btn.textContent = 'Verify & Start Exam';
-    }
+    } catch (e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+    finally { btn.disabled = false; btn.textContent = 'Verify & Start Exam'; }
   }
 
   function startOnlineExam() {
@@ -368,10 +361,7 @@
   }
 
   function launchExamRunner() {
-    OE_RUNNING = true;
-    OE_START_MS = Date.now();
-    OE_CUR_IDX = 0;
-    OE_ANSWERS = {};
+    OE_RUNNING = true; OE_START_MS = Date.now(); OE_CUR_IDX = 0; OE_ANSWERS = {};
     document.getElementById('oeBadge').textContent += ` • Student: ${OE_STUDENT_NAME}`;
     document.getElementById('oeRunner').classList.remove('hidden');
     if (VERIFIED.subject.reflectionQ1 || VERIFIED.subject.reflectionQ2) {
@@ -388,26 +378,16 @@
       const cls = (i === OE_CUR_IDX ? 'cur ' : '') + (OE_ANSWERS[q.qid] ? 'ans' : '');
       return `<button type="button" class="q-pill ${cls}" onclick="jumpOe(${i})">${i + 1}</button>`;
     }).join('');
-
-    const q = qs[OE_CUR_IDX];
-    const picked = OE_ANSWERS[q.qid] || '';
+    const q = qs[OE_CUR_IDX], picked = OE_ANSWERS[q.qid] || '';
     document.getElementById('oeQuestionCard').innerHTML = `
       <div style="font-size:12px; color:#64748b; margin-bottom:6px;">Question ${OE_CUR_IDX + 1} of ${qs.length}</div>
       <div style="font-size:15px; font-weight:700; line-height:1.45; margin-bottom:10px;">${renderFormattedQ(q.question)}</div>
-      ${q.opts.map(o => `
-        <label class="exam-opt">
-          <input type="radio" name="oe_cur" value="${o.key}" ${picked === o.key ? 'checked' : ''} onchange="pickOeAns('${q.qid}','${o.key}')">
-          <span>${renderFormattedQ(o.text)}</span>
-        </label>
-      `).join('')}
+      ${q.opts.map(o => `<label class="exam-opt"><input type="radio" name="oe_cur" value="${o.key}" ${picked === o.key ? 'checked' : ''} onchange="pickOeAns('${q.qid}','${o.key}')"><span>${renderFormattedQ(o.text)}</span></label>`).join('')}
     `;
   }
 
   function jumpOe(i) { OE_CUR_IDX = i; renderOeQuestion(); }
-  function moveOeQuestion(delta) {
-    const next = OE_CUR_IDX + delta;
-    if (next >= 0 && next < VERIFIED.questions.length) { OE_CUR_IDX = next; renderOeQuestion(); }
-  }
+  function moveOeQuestion(d) { const n = OE_CUR_IDX + d; if (n >= 0 && n < VERIFIED.questions.length) { OE_CUR_IDX = n; renderOeQuestion(); } }
   function pickOeAns(qid, key) { OE_ANSWERS[qid] = key; renderOeQuestion(); }
   function blockPaste(e) { e.preventDefault(); alert('Pasting is disabled. Please type in your own words.'); return false; }
 
@@ -416,29 +396,21 @@
     const qs = VERIFIED.questions;
     const unanswered = qs.filter(q => !OE_ANSWERS[q.qid]).length;
     if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit anyway?`)) return;
-
     const r1 = document.getElementById('oeRef1').value.trim();
     const r2 = document.getElementById('oeRef2').value.trim();
     if (!document.getElementById('oeReflectionsBox').classList.contains('hidden') && (!r1 || !r2)) {
       errEl.textContent = 'Please complete the reflection questions below.'; errEl.classList.remove('hidden'); return;
     }
-
-    const btn = document.getElementById('oeSubmitBtn');
-    btn.disabled = true; btn.textContent = 'Submitting...';
+    const btn = document.getElementById('oeSubmitBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
     OE_RUNNING = false;
     try {
       const res = await fetch(API_URL, {
         method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          action: 'submitOnlineExam',
-          code: VERIFIED.code,
-          studentName: OE_STUDENT_NAME,
-          answers: OE_ANSWERS,
-          reflection1: r1,
-          reflection2: r2,
-          tabSwitches: OE_TAB_SWITCHES,
-          durationSec: Math.round((Date.now() - OE_START_MS) / 1000)
+          action: 'submitOnlineExam', code: VERIFIED.code, studentName: OE_STUDENT_NAME,
+          answers: OE_ANSWERS, reflection1: r1, reflection2: r2,
+          tabSwitches: OE_TAB_SWITCHES, durationSec: Math.round((Date.now() - OE_START_MS) / 1000)
         })
       });
       const out = await res.json();
@@ -449,27 +421,41 @@
         <strong>Subject:</strong> ${esc(VERIFIED.subject.courseCode)}<br>
         <strong>Student:</strong> ${esc(OE_STUDENT_NAME)}<br>
         <strong>Timestamp:</strong> ${esc(out.timestamp)}<br><br>
-        Your exam has been recorded. Keep code <strong>${esc(VERIFIED.code)}</strong> to view your released score.
+        Keep code <strong>${esc(VERIFIED.code)}</strong> to view your released score.
       `;
     } catch (e) {
-      OE_RUNNING = true;
-      errEl.textContent = e.message; errEl.classList.remove('hidden');
+      OE_RUNNING = true; errEl.textContent = e.message; errEl.classList.remove('hidden');
       btn.disabled = false; btn.textContent = 'Submit Final Examination';
     }
   }
 
   /* =====================================================================
-   * MODE B: DEMO_ONLINE
+   * MODE B: DEMO_ONLINE (Respects allowExam & allowPeerEval toggles!)
    * ===================================================================== */
   function initDemoForm(data) {
     document.getElementById('demoStep').classList.remove('hidden');
     document.getElementById('demoBadge').textContent = `${data.subject.courseCode} • Code: ${data.code}` + (data.claimedBy ? ` • Resuming for ${data.claimedBy}` : '');
     document.getElementById('demoLblRef1').textContent = 'Reflection 1: ' + data.subject.reflectionQ1;
     document.getElementById('demoLblRef2').textContent = 'Reflection 2: ' + data.subject.reflectionQ2;
-    document.getElementById('demoRef1').value = (data.savedDraft && data.savedDraft.reflection1) || '';
-    document.getElementById('demoRef2').value = (data.savedDraft && data.savedDraft.reflection2) || '';
-    DEMO_SAVED_EVALS = (data.savedDraft && data.savedDraft.evaluations) ? data.savedDraft.evaluations : {};
 
+    const r1El = document.getElementById('demoRef1'), r2El = document.getElementById('demoRef2');
+    r1El.value = (data.savedDraft && data.savedDraft.reflection1) || '';
+    r2El.value = (data.savedDraft && data.savedDraft.reflection2) || '';
+
+    if (!data.subject.allowExam) {
+      r1El.readOnly = true; r2El.readOnly = true;
+      if (!r1El.value) r1El.placeholder = '(Essay / Reflection window is closed)';
+      if (!r2El.value) r2El.placeholder = '(Essay / Reflection window is closed)';
+      document.getElementById('demoRefLockTag').classList.remove('hidden');
+      document.getElementById('saveDemoRefBtn').classList.add('hidden');
+      document.getElementById('demoLockNotice').classList.remove('hidden');
+      document.getElementById('demoLockNotice').textContent = 'Essay / Reflection questions are locked. Only classmate demo evaluations are currently open.';
+    }
+    if (!data.subject.allowPeerEval) {
+      document.getElementById('demoEvalSection').classList.add('hidden');
+    }
+
+    DEMO_SAVED_EVALS = (data.savedDraft && data.savedDraft.evaluations) ? data.savedDraft.evaluations : {};
     const sel = document.getElementById('demoStudentSelect');
     if (data.claimedBy) {
       sel.innerHTML = `<option value="${esc(data.claimedBy)}">${esc(data.claimedBy)} (Locked to this code)</option>`;
@@ -489,23 +475,19 @@
     if (!me) {
       grid.innerHTML = '<div class="alert alert-info" style="grid-column:1/-1;">Select your name above to load your classmates.</div>';
       document.getElementById('activeDemoCard').classList.add('hidden');
-      updateDemoProgress(0, 0);
-      return;
+      updateDemoProgress(0, 0); return;
     }
     const classmates = VERIFIED.roster.filter(r => r.name.toLowerCase() !== me.toLowerCase());
     const ratedCount = classmates.filter(c => !!DEMO_SAVED_EVALS[c.name]).length;
     updateDemoProgress(ratedCount, classmates.length);
-
     grid.innerHTML = classmates.map(c => {
       const saved = DEMO_SAVED_EVALS[c.name];
       const activeCls = DEMO_ACTIVE_TARGET === c.name ? 'active' : '';
-      const doneCls = saved ? 'done' : '';
-      return `<button type="button" class="p-chip ${activeCls} ${doneCls}" data-target="${esc(c.name)}" onclick="openDemoPresenter(this.dataset.target)">
+      return `<button type="button" class="p-chip ${activeCls} ${saved ? 'done' : ''}" data-target="${esc(c.name)}" onclick="openDemoPresenter(this.dataset.target)">
         <span>${esc(c.name)}</span>
         <span class="badge ${saved ? 'b-green' : 'b-amber'}">${saved ? `Submitted (${saved.avg}/5)` : 'Pending'}</span>
       </button>`;
     }).join('');
-
     if (!DEMO_ACTIVE_TARGET || DEMO_ACTIVE_TARGET === me) {
       const firstPending = classmates.find(c => !DEMO_SAVED_EVALS[c.name]) || classmates[0];
       if (firstPending) openDemoPresenter(firstPending.name);
@@ -527,8 +509,7 @@
     const card = document.getElementById('activeDemoCard');
     card.classList.remove('hidden');
     card.innerHTML = `
-      <div class="peer-head">
-        <strong>Evaluating Presenter: ${esc(targetName)}</strong>
+      <div class="peer-head"><strong>Evaluating Presenter: ${esc(targetName)}</strong>
         <span class="badge ${saved.avg ? 'b-green' : 'b-amber'}">${saved.avg ? 'Already Submitted — Editing' : 'Not Yet Submitted'}</span>
       </div>
       ${DEMO_CRITERIA_QS.map((qLabel, qIdx) => {
@@ -563,11 +544,7 @@
       if (out.finalized) {
         document.getElementById('demoStep').classList.add('hidden');
         document.getElementById('doneStep').classList.remove('hidden');
-        document.getElementById('doneDetails').innerHTML = `
-          <strong>Subject:</strong> ${esc(VERIFIED.subject.courseCode)}<br>
-          <strong>Student:</strong> ${esc(me)}<br>
-          <strong>Status:</strong> Complete (${out.ratedCount}/${out.totalClassmates} Classmates Rated)<br>
-          <strong>Timestamp:</strong> ${esc(out.timestamp)}`;
+        document.getElementById('doneDetails').innerHTML = `<strong>Subject:</strong> ${esc(VERIFIED.subject.courseCode)}<br><strong>Student:</strong> ${esc(me)}<br><strong>Status:</strong> ${esc(out.statusLabel)}<br><strong>Timestamp:</strong> ${esc(out.timestamp)}`;
       } else {
         showDemoMsg(`Saved! Status: ${out.statusLabel} (${out.timestamp}).`, 'ok');
         const classmates = VERIFIED.roster.filter(r => r.name.toLowerCase() !== me.toLowerCase());
@@ -601,7 +578,7 @@
   }
 
   /* =====================================================================
-   * MODE A: ZIPGRADE_PART2 (Supports Revisit to Add Missed Classmates Only!)
+   * MODE A: ZIPGRADE_PART2 (Handles Revisit + Peer-Eval-Only Reopen!)
    * ===================================================================== */
   function initSubmitForm(data) {
     document.getElementById('submitStep').classList.remove('hidden');
@@ -609,9 +586,11 @@
     document.getElementById('lblRef1').textContent = 'Reflection 1: ' + data.subject.reflectionQ1;
     document.getElementById('lblRef2').textContent = 'Reflection 2: ' + data.subject.reflectionQ2;
 
+    const r1 = document.getElementById('ref1Input'), r2 = document.getElementById('ref2Input');
+
     if (data.isRevisit) {
       document.getElementById('revisitNotice').classList.remove('hidden');
-      document.getElementById('revisitNotice').innerHTML = `<strong>Revisit Mode:</strong> Welcome back, <strong>${esc(data.lockedStudentName)}</strong>. Your Name, Group, and 2 Reflections are <strong>locked</strong>. You may only add evaluations for classmates you missed.`;
+      document.getElementById('revisitNotice').innerHTML = `<strong>Revisit Mode:</strong> Welcome back, <strong>${esc(data.lockedStudentName)}</strong>. Your Name, Group, and 2 Reflections are <strong>locked</strong>. Add any missed classmate evaluations below.`;
       document.getElementById('refLockTag').classList.remove('hidden');
 
       const stSel = document.getElementById('studentSelect');
@@ -622,7 +601,6 @@
       gSel.innerHTML = `<option value="${esc(data.lockedGroupTitle)}">${esc(data.lockedGroupTitle)} (Locked)</option>`;
       gSel.disabled = true;
 
-      const r1 = document.getElementById('ref1Input'), r2 = document.getElementById('ref2Input');
       r1.value = data.lockedRef1 || ''; r1.readOnly = true;
       r2.value = data.lockedRef2 || ''; r2.readOnly = true;
 
@@ -645,7 +623,21 @@
       return;
     }
 
-    const available = data.roster.filter(r => r.part2Status !== 'Submitted');
+    // First-time login: check if Essays are locked (Peer-Eval-Only Reopen!)
+    if (!data.subject.allowExam) {
+      document.getElementById('revisitNotice').classList.remove('hidden');
+      document.getElementById('revisitNotice').innerHTML = '<strong>Peer Evaluation Only:</strong> The essay / reflection window is closed and locked. You may still submit evaluations for your groupmates.';
+      document.getElementById('refLockTag').classList.remove('hidden');
+      r1.value = ''; r1.readOnly = true; r1.placeholder = '(Essay / Reflection window is closed)';
+      r2.value = ''; r2.readOnly = true; r2.placeholder = '(Essay / Reflection window is closed)';
+      document.getElementById('soloWrap').classList.add('hidden');
+      document.getElementById('submitBtn').textContent = 'Submit Peer Evaluation(s)';
+    }
+    if (!data.subject.allowPeerEval) {
+      document.getElementById('peerEvalSection').classList.add('hidden');
+    }
+
+    const available = data.roster.filter(r => !r.accessCodeUsed);
     document.getElementById('studentSelect').innerHTML = '<option value="">-- Select Your Full Name --</option>' +
       available.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
     document.getElementById('addPeerSelect').innerHTML = '<option value="">-- Select Classmate to Add &amp; Rate --</option>' +
@@ -693,8 +685,8 @@
   function renderPeerCards() {
     const box = document.getElementById('peerCardsContainer');
     if (!ACTIVE_PEERS.length) {
-      box.innerHTML = VERIFIED && VERIFIED.isRevisit
-        ? '<div class="alert alert-info">Select any missed classmate above if you forgot to evaluate them.</div>'
+      box.innerHTML = VERIFIED && (VERIFIED.isRevisit || !VERIFIED.subject.allowExam)
+        ? '<div class="alert alert-info">Select any classmate above to evaluate them.</div>'
         : '<div class="alert alert-info">No groupmates listed yet. Select your groupmates above (or check individual).</div>';
       return;
     }
@@ -712,6 +704,9 @@
   async function submitPart2() {
     const errEl = document.getElementById('submitErr'); errEl.classList.add('hidden');
     const isRevisit = !!(VERIFIED && VERIFIED.isRevisit);
+    const allowExam = !!(VERIFIED && VERIFIED.subject.allowExam);
+    const allowPeer = !!(VERIFIED && VERIFIED.subject.allowPeerEval);
+
     const studentName = document.getElementById('studentSelect').value;
     const gVal = document.getElementById('groupSelect').value;
     const groupTitle = gVal === '__NEW__' ? document.getElementById('newGroupInput').value.trim() : gVal;
@@ -722,23 +717,26 @@
     if (!isRevisit) {
       if (!studentName) return showSubErr('Please select your Full Name.');
       if (!groupTitle) return showSubErr('Please select or enter your Group / Output Title.');
-      if (!reflection1 || !reflection2) return showSubErr('Please answer both reflection questions.');
-      if (!ACTIVE_PEERS.length && !isSolo) return showSubErr('Please add and rate at least one groupmate (or check individual).');
+      if (allowExam && (!reflection1 || !reflection2)) return showSubErr('Please answer both reflection questions.');
+      if (!allowExam && allowPeer && !ACTIVE_PEERS.length) return showSubErr('Essays are closed. Please add at least one classmate evaluation.');
+      if (allowExam && allowPeer && !ACTIVE_PEERS.length && !isSolo) return showSubErr('Please add and rate at least one groupmate (or check individual).');
     } else if (!ACTIVE_PEERS.length) {
       return showSubErr('Please select at least one missed classmate to evaluate.');
     }
 
     const evaluations = [];
-    const cards = document.querySelectorAll('#peerCardsContainer .peer-card');
-    for (let i = 0; i < cards.length; i++) {
-      const peerName = cards[i].dataset.peer;
-      const ratings = [];
-      for (let q = 0; q < 5; q++) {
-        const checked = cards[i].querySelector(`input[name="p_${i}_q_${q}"]:checked`);
-        if (!checked) return showSubErr(`Please complete all 5 ratings for ${peerName}.`);
-        ratings.push(Number(checked.value));
+    if (allowPeer) {
+      const cards = document.querySelectorAll('#peerCardsContainer .peer-card');
+      for (let i = 0; i < cards.length; i++) {
+        const peerName = cards[i].dataset.peer;
+        const ratings = [];
+        for (let q = 0; q < 5; q++) {
+          const checked = cards[i].querySelector(`input[name="p_${i}_q_${q}"]:checked`);
+          if (!checked) return showSubErr(`Please complete all 5 ratings for ${peerName}.`);
+          ratings.push(Number(checked.value));
+        }
+        evaluations.push({ evaluatee: peerName, q1: ratings[0], q2: ratings[1], q3: ratings[2], q4: ratings[3], q5: ratings[4] });
       }
-      evaluations.push({ evaluatee: peerName, q1: ratings[0], q2: ratings[1], q3: ratings[2], q4: ratings[3], q5: ratings[4] });
     }
 
     const btn = document.getElementById('submitBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
@@ -755,7 +753,7 @@
       document.getElementById('doneDetails').innerHTML = `
         <strong>Subject:</strong> ${esc(VERIFIED.subject.courseCode)}<br>
         <strong>Student:</strong> ${esc(studentName)}<br>
-        <strong>Action:</strong> ${out.isRevisit ? 'Added Missed Classmate Evaluation(s)' : 'Initial Part 2 Submitted'}<br>
+        <strong>Action:</strong> ${out.isRevisit ? 'Added Missed Classmate Evaluation(s)' : 'Submitted'}<br>
         <strong>Timestamp:</strong> ${esc(out.timestamp)}
       `;
     } catch (e) {
