@@ -326,7 +326,8 @@
       document.getElementById('oePortalAuth').classList.remove('hidden');
     } else {
       document.getElementById('oeRosterGate').classList.remove('hidden');
-      const avail = data.roster.filter(r => r.part2Status !== 'Submitted');
+      const onlySel = !!data.subject.onlySelectedStudents;
+      const avail = data.roster.filter(r => r.part2Status !== 'Submitted' && (!onlySel || r.reopenAllowed));
       document.getElementById('oeStudentSelect').innerHTML = '<option value="">-- Select Your Full Name --</option>' +
         avail.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
     }
@@ -345,6 +346,10 @@
       });
       const out = await res.json();
       if (!out.ok) throw new Error(out.error);
+      if (VERIFIED.subject.onlySelectedStudents) {
+        const allowed = VERIFIED.roster.some(r => r.name.toLowerCase() === out.user.fullName.toLowerCase() && r.reopenAllowed);
+        if (!allowed) throw new Error('Your account is not in the selected students list for this exam.');
+      }
       OE_STUDENT_NAME = out.user.fullName;
       document.getElementById('oePortalAuth').classList.add('hidden');
       launchExamRunner();
@@ -430,7 +435,7 @@
   }
 
   /* =====================================================================
-   * MODE B: DEMO_ONLINE (Respects allowExam & allowPeerEval toggles!)
+   * MODE B: DEMO_ONLINE
    * ===================================================================== */
   function initDemoForm(data) {
     document.getElementById('demoStep').classList.remove('hidden');
@@ -461,7 +466,8 @@
       sel.innerHTML = `<option value="${esc(data.claimedBy)}">${esc(data.claimedBy)} (Locked to this code)</option>`;
       sel.disabled = true;
     } else {
-      const unclaimed = data.roster.filter(r => !r.accessCodeUsed || r.accessCodeUsed === data.code);
+      const onlySel = !!data.subject.onlySelectedStudents;
+      const unclaimed = data.roster.filter(r => (!r.accessCodeUsed || r.accessCodeUsed === data.code) && (!onlySel || r.reopenAllowed));
       sel.innerHTML = '<option value="">-- Select Your Full Name --</option>' +
         unclaimed.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
       sel.disabled = false;
@@ -578,7 +584,7 @@
   }
 
   /* =====================================================================
-   * MODE A: ZIPGRADE_PART2 (Handles Revisit + Peer-Eval-Only Reopen!)
+   * MODE A: ZIPGRADE_PART2
    * ===================================================================== */
   function initSubmitForm(data) {
     document.getElementById('submitStep').classList.remove('hidden');
@@ -623,7 +629,6 @@
       return;
     }
 
-    // First-time login: check if Essays are locked (Peer-Eval-Only Reopen!)
     if (!data.subject.allowExam) {
       document.getElementById('revisitNotice').classList.remove('hidden');
       document.getElementById('revisitNotice').innerHTML = '<strong>Peer Evaluation Only:</strong> The essay / reflection window is closed and locked. You may still submit evaluations for your groupmates.';
@@ -637,7 +642,8 @@
       document.getElementById('peerEvalSection').classList.add('hidden');
     }
 
-    const available = data.roster.filter(r => !r.accessCodeUsed);
+    const onlySel = !!data.subject.onlySelectedStudents;
+    const available = data.roster.filter(r => !r.accessCodeUsed && (!onlySel || r.reopenAllowed));
     document.getElementById('studentSelect').innerHTML = '<option value="">-- Select Your Full Name --</option>' +
       available.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
     document.getElementById('addPeerSelect').innerHTML = '<option value="">-- Select Classmate to Add &amp; Rate --</option>' +
